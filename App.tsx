@@ -1,20 +1,35 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { setAudioModeAsync } from "expo-audio";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useState } from "react";
+import GameScreen, { Mode } from "./screens/GameScreen";
+import HomeScreen from "./screens/Homescreen";
+
+type Screen = { name: "home" } | { name: "game"; mode: Mode };
 
 export default function App() {
+  const [screen, setScreen] = useState<Screen>({ name: "home" });
+  const [soundOn, setSoundOn] = useState(true);
+
+  useEffect(() => {
+    setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <>
+      <StatusBar style="light" />
+      {screen.name === "home" ? (
+        <HomeScreen
+          soundOn={soundOn}
+          onToggleSound={setSoundOn}
+          onStart={(mode) => setScreen({ name: "game", mode })}
+        />
+      ) : (
+        <GameScreen
+          mode={screen.mode}
+          soundOn={soundOn}
+          onBack={() => setScreen({ name: "home" })}
+        />
+      )}
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
